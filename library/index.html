@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="edition" content="7">
 <title>Mr. Umesh Janardan Lanjewar's retirement</title>
 <meta name="description" content="Saturday, 30 January 2027, 7 pm onwards, Ramai Sanskrutik Sabhagruh Lawn. Tap to open your invitation.">
 <meta name="robots" content="noindex">
@@ -191,6 +192,13 @@ h1{font-size:calc(clamp(33px,min(11.3vw,calc(7.1*var(--v))),74px)*var(--k,1)*var
   const hall = $('#hall'), lit = $('#lit');
   const lamps = () => { const v = innerHeight, p = Math.min(1, Math.max(0, (v * .72 - hall.getBoundingClientRect().top) / (v * .5))); lit.style.opacity = calm ? 1 : p * p * (3 - 2 * p); };
   addEventListener('scroll', lamps, { passive: true }); addEventListener('resize', lamps); lamps();
+  // Phones keep a saved copy of a page. If this one is out of date, load the current one, once, before the doors are opened.
+  const mine = $('meta[name=edition]').content;
+  const newer = () => { if (state === 'closed' && window.fetch) fetch(location.href, { cache: 'reload' }).then(r => r.ok ? r.text() : '').then(t => {
+    const m = /name="edition" content="(\d+)"/.exec(t); let seen; try { seen = sessionStorage.getItem('edition'); sessionStorage.setItem('edition', m[1]); } catch (e) { return; }
+    if (+m[1] > +mine && seen !== m[1] && state === 'closed') location.reload();
+  }).catch(() => {}); };
+  newer(); addEventListener('pageshow', e => { if (e.persisted) newer(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) newer(); });
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('on'); io.unobserve(e.target); } }));
   document.querySelectorAll('.up').forEach(e => io.observe(e));
 }
