@@ -144,9 +144,9 @@ h1{font-size:calc(clamp(33px,min(11.3vw,calc(7.1*var(--v))),74px)*var(--k,1)*var
   function words() {
     const h = view.clientHeight, H = Math.max(h, view.clientWidth / (wideQ.matches ? 16 / 9 : .56)), top = view.getBoundingClientRect().top;
     down($('#words'), ['#words p', 'h1'], () => span($('h1')).bottom - span($('#words p')).top < h - H * HEAD - 28);        // above his hair
-    const svc = $('#svc'), dept = $('#dept').classList; dept.remove('two'); scale($('#low'), '--s', 1); across(svc);                // the department on one line, or on two if that would make it small
+    const svc = $('#svc'), dept = $('#dept').classList; dept.remove('two'); scale($('#low'), '--s', 1); across($('#svc b')); across(svc);                // the department on one line, or on two if that would make it small
     if (svc.style.getPropertyValue('--k') < .86 || parseFloat(getComputedStyle(svc).fontSize) < 16) dept.add('two');
-    down($('#low'), ['#svc', '#svc b', '#more'], () => $('#low').offsetHeight < H * .245);                                       // below his hands
+    down($('#low'), ['#svc b', '#svc', '#more'], () => $('#low').offsetHeight < H * (h < 500 ? .31 : .245));                                       // below his hands
     ['#grand', '#join', '#time', '#where', '#addr', '#regards p', '#regards ul'].forEach(q => across($(q)));
     document.querySelectorAll('.act a').forEach(a => { let k = 1; scale(a, '--k', 1); for (let i = 0; i < 5 && span(a).width > a.clientWidth - 24; i++) { k *= (a.clientWidth - 24) / span(a).width * .985; scale(a, '--k', k); } });
     const d = $('#date'), day = d.querySelectorAll('span'); scale(d, '--k', 1);
