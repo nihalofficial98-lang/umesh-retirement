@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="edition" content="13">
+<meta name="edition" content="14">
 <title>You are invited to a Retirement Ceremony</title>
 <meta name="description" content="Tap to view the invitation.">
 <meta name="robots" content="noindex">
@@ -132,7 +132,7 @@ h1{font-size:calc(clamp(33px,min(11.3vw,calc(7.1*var(--v))),74px)*var(--k,1)*var
 </section>
 </main>
 <button id="snd" type="button" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path class="play" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
-<audio id="song" src="song.mp3" preload="none" loop></audio>
+<audio id="song" src="song-start.mp3" preload="auto" loop></audio>
 <span id="ruler" aria-hidden="true">x</span>
 <script>
 {
@@ -178,17 +178,18 @@ h1{font-size:calc(clamp(33px,min(11.3vw,calc(7.1*var(--v))),74px)*var(--k,1)*var
   }
   function draw(p) { at = p; const x = (.06 + .94 * p) * (COUNT - 1), i = Math.floor(x); if (put(frames[i], 1) && x > i) put(frames[i + 1], x - i); }
 
-  // Music: starts with the tap that opens the doors (phones allow no sound before a tap), rests while the page is out of sight, and the button turns it off.
-  const song = $('#song'), snd = $('#snd'); let want = false;
-  const show = () => snd.setAttribute('aria-pressed', String(!song.paused));
+  // Music: starts with the first tap (phones allow no sound before one), and is loaded ahead so there is no wait. It rests while the page is out of sight, and the button turns it off.
+  const song = $('#song'), snd = $('#snd'); let want = false, off = false;                           // off: the guest turned it off
+  const show = () => { snd.setAttribute('aria-pressed', String(!song.paused)); if (!song.paused) snd.classList.add('on'); };
   const play = () => { want = true; const p = song.play(); if (p) p.catch(() => { want = false; show(); }); };
   song.onplay = song.onpause = show; song.onerror = () => snd.classList.remove('on');
-  snd.onclick = () => { if (song.paused) play(); else { want = false; song.pause(); } };
+  snd.onclick = () => { off = !song.paused; if (off) { want = false; song.pause(); } else play(); };
+  addEventListener('click', e => { if (!off && song.paused && !e.target.closest('#snd,a')) play(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); else if (want) play(); });
   addEventListener('pagehide', () => song.pause());
 
-  function open(e) {
-    if (state !== 'closed') return; state = 'waiting'; view.classList.add('go'); snd.classList.add('on'); if (e && e.type === 'click') play();
+  function open() {
+    if (state !== 'closed') return; state = 'waiting'; view.classList.add('go'); snd.classList.add('on');
     const t0 = performance.now(), end = () => { state = 'open'; view.classList.add('done'); };
     if (calm) return end();
     (function wait() {
@@ -197,7 +198,7 @@ h1{font-size:calc(clamp(33px,min(11.3vw,calc(7.1*var(--v))),74px)*var(--k,1)*var
       (function step(now) { const p = Math.min(1, Math.max(0, (now - s) / PLAY)); draw(p); p < 1 ? requestAnimationFrame(step) : end(); })(s);
     })();
   }
-  $('#tap').onclick = open; view.addEventListener('click', e => { if (!e.target.closest('a')) open(e); });
+  $('#tap').onclick = open; view.addEventListener('click', e => { if (!e.target.closest('a')) open(); });
   addEventListener('scroll', () => { if (scrollY > 6) open(); }, { passive: true });
   $('#more').onclick = e => { e.preventDefault(); $('#info').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); };
   wideQ.onchange = () => { if (state === 'closed') load(); fit(); };
